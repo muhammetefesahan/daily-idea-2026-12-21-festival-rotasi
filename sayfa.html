@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0709">
+  <title>Festival Rotası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>/*STIL*/</style>
+</head>
+<body>
+  <header>
+    <h1>🎪 Festival Rotası</h1>
+    <p>Program açıklandı, en sevdiğin iki grup aynı saatte, sahneler birbirine on beş dakika. Kimi ne kadar izleyeceğini kafadan hesaplama: grupları puanla, sahneler arası yürüme süresini yaz; sayfa en çok sevdiğini en uzun izleyeceğin rotayı dakika dakika bulsun.</p>
+  </header>
+
+  <main>
+    <div class="kart genis" id="cizelgeKart">
+      <div class="baslik">
+        <h2>Çizelge</h2>
+        <div class="lejant">
+          <span><i class="l-p1"></i>★ Olur</span><span><i class="l-p2"></i>★★ Görmek isterim</span><span><i class="l-p3"></i>★★★ Kaçırmam</span><span><i class="l-rota"></i>Benim rotam</span>
+        </div>
+      </div>
+      <div class="tuval-kutu"><canvas id="cizelge" aria-label="Sahnelerin saat saat programı ve benim rotam"></canvas></div>
+      <p class="not">Bir sete tıklayınca puanı değişir: – → ★ → ★★ → ★★★. Yeşil çizgi benim rotam; eğik parçalar sahneler arası yürüyüş.</p>
+    </div>
+
+    <section class="sol">
+      <div class="kart" id="programKart">
+        <div class="baslik">
+          <h2>Program</h2>
+          <div class="dugmeler">
+            <button id="ornek" class="ikinci">🎪 Örnek festival</button>
+            <button id="temizle" class="ikinci">🗑️ Temizle</button>
+          </div>
+        </div>
+        <span class="etiket">Sahneler</span>
+        <div id="sahneler" class="sahneler"></div>
+        <button id="sahneEkle" class="ikinci kucuk">+ Sahne ekle</button>
+        <span class="etiket ust-bosluk">Setler</span>
+        <div class="tablo-kutu">
+          <table class="set-tablo">
+            <thead><tr><th>Sahne</th><th>Grup</th><th>Başlar</th><th>Biter</th><th>Puanım</th><th></th></tr></thead>
+            <tbody id="setler"></tbody>
+          </table>
+        </div>
+        <button id="setEkle" class="ikinci kucuk">+ Set ekle</button>
+        <p class="uyari" id="hatalar" hidden></p>
+        <p class="not">Saatleri 14:30 ya da 1430 diye yazabilirsin. Gece yarısını geçen setler (23:30–00:45) ertesi güne taşınır.</p>
+      </div>
+
+      <div class="kart" id="yurumeKart">
+        <h2>Yürüme süreleri</h2>
+        <div id="yurume" class="yurume"></div>
+        <p class="not">Kalabalıkta yürüme süresi haritadakinden uzun sürer; bir iki dakika pay bırak.</p>
+      </div>
+
+      <div class="kart" id="tercihKart">
+        <h2>Tercihlerim</h2>
+        <div class="iki-sutun">
+          <label>Festivale varışım<input id="varis" inputmode="numeric" placeholder="ilk setle"></label>
+          <label>Ayrılışım<input id="ayrilis" inputmode="numeric" placeholder="son setle"></label>
+        </div>
+        <label>Bir sahneye gidince en az
+          <output id="kalisYaz"></output>
+          <input type="range" id="kalis" min="1" max="30" step="1">
+        </label>
+        <p class="not">Puanların ağırlığı: <b>★</b> bir dakikası 1, <b>★★</b> 3, <b>★★★</b> 8 sayılır. Rota, izlediğin dakikaların puanı en yüksek olacak şekilde seçilir; bir setin sadece bir kısmını izlemek de sayılır.</p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart vurgu" id="rotaKart">
+        <div class="baslik">
+          <h2>Benim rotam</h2>
+          <div class="dugmeler">
+            <button id="kopyala">📋 Rotayı kopyala</button>
+            <button id="baglanti" class="ikinci">🔗 Bağlantı</button>
+          </div>
+        </div>
+        <span class="not kopya-not" id="kopyaNot" hidden></span>
+        <div class="kutular">
+          <div class="kutu"><span>İzlediğim</span><b id="kIzle">–</b></div>
+          <div class="kutu"><span>Yürüdüğüm</span><b id="kYuru">–</b></div>
+          <div class="kutu"><span>Boşta</span><b id="kBos">–</b></div>
+          <div class="kutu"><span>Kaçan ★★★</span><b id="kKacan">–</b></div>
+        </div>
+        <p class="not" id="kiyas"></p>
+        <ol class="adimlar" id="adimlar"></ol>
+      </div>
+
+      <div class="kart" id="izlemeKart">
+        <h2>Hangi seti ne kadar izliyorum?</h2>
+        <div id="izleme" class="izleme"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">/*BETIK*/</script>
+</body>
+</html>

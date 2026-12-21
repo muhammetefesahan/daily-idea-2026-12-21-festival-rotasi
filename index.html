@@ -1,0 +1,760 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0709">
+  <title>Festival Rotası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --ink: #0d0709; --ink2: #1a0d10; --border: #3a1a1e; --cream: #fff1d2;
+  --gold: #ffcf3a; --red: #c8322b; --teal: #5fd7ff; --green: #5fcf7a; --orange: #ff8a3d;
+  --soft: #c9b9a0; --kirmizi-yazi: #ff8f86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); color: var(--cream); font-family: Rubik, system-ui, sans-serif; }
+header { padding: 22px 28px 6px; }
+h1 { margin: 0; font-size: 30px; font-weight: 800; color: var(--gold); }
+header p { margin: 6px 0 0; color: var(--soft); max-width: 900px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; padding: 14px 28px 28px; align-items: start; }
+.genis { grid-column: 1 / -1; }
+.sol, .sag { min-width: 0; }
+.kart { background: var(--ink2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+.kart.vurgu { border-color: var(--gold); }
+.kart h2 { margin: 0 0 12px; font-size: 18px; color: var(--gold); }
+.baslik { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.baslik h2 { margin: 0; }
+.not { color: var(--soft); font-size: 13px; margin: 10px 0 0; line-height: 1.45; }
+.not b { color: var(--cream); }
+.uyari { color: var(--kirmizi-yazi); font-size: 13px; margin: 10px 0 0; line-height: 1.45; }
+
+button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 9px 14px; cursor: pointer; background: var(--gold); color: var(--ink); }
+button:hover { filter: brightness(1.1); }
+.ikinci { background: var(--ink); color: var(--cream); border: 1px solid var(--border); }
+button.kucuk { padding: 6px 12px; font-size: 14px; margin-top: 8px; }
+.dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
+input, select { font: inherit; color: var(--cream); background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; width: 100%; min-width: 0; }
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+input.hatali { border-color: var(--kirmizi-yazi); }
+input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--gold); }
+label { display: grid; gap: 6px; font-size: 14px; color: var(--soft); margin-bottom: 12px; align-content: start; }
+label output { color: var(--cream); font-weight: 600; }
+.etiket { display: block; font-size: 14px; color: var(--soft); margin-bottom: 6px; }
+.ust-bosluk { margin-top: 16px; }
+.iki-sutun { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+
+.lejant { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--soft); }
+.lejant i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+.l-p1 { background: #5a4a1e; } .l-p2 { background: #b08a1e; } .l-p3 { background: var(--gold); } .l-rota { background: var(--green); }
+.tuval-kutu { overflow-x: auto; border-radius: 12px; }
+canvas { display: block; border-radius: 12px; background: #050304; cursor: pointer; }
+
+.sahneler { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.sahne-satir { display: flex; gap: 4px; }
+.sahne-satir i { width: 8px; border-radius: 4px; flex: none; }
+.sil { background: none; color: var(--soft); border: 1px solid var(--border); padding: 4px 9px; border-radius: 10px; flex: none; }
+.sil:hover { color: var(--kirmizi-yazi); border-color: var(--kirmizi-yazi); }
+
+.tablo-kutu { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--soft); font-weight: 600; font-size: 12px; padding: 4px 4px; }
+td { padding: 3px 4px; }
+.set-tablo input, .set-tablo select { padding: 6px 7px; font-size: 14px; }
+.set-tablo .saat { width: 68px; font-variant-numeric: tabular-nums; }
+.set-tablo .grup { min-width: 120px; }
+.set-tablo select.sahne-sec { min-width: 92px; }
+.set-tablo select.puan-sec { min-width: 74px; }
+
+.yurume { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 12px; }
+.yurume label { grid-template-columns: 1fr 70px auto; align-items: center; margin: 0; font-size: 13px; }
+.yurume input { padding: 5px 8px; text-align: right; }
+
+.kutular { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.kutu { background: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: grid; gap: 4px; min-width: 0; }
+.kutu span { font-size: 12px; color: var(--soft); }
+.kutu b { font-size: 20px; color: var(--cream); white-space: nowrap; }
+.kopya-not { display: block; margin: -4px 0 8px; }
+
+.adimlar { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+.adimlar li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 7px 10px; border-radius: 10px; background: var(--ink); font-size: 14px; align-items: baseline; }
+.adimlar .zaman { font-variant-numeric: tabular-nums; color: var(--soft); font-size: 13px; }
+.adimlar .izle { border-left: 4px solid var(--green); }
+.adimlar .yuru { background: none; color: var(--soft); padding: 2px 10px; }
+.adimlar .bekle { background: none; color: var(--soft); padding: 2px 10px; font-style: italic; }
+.adimlar .yildiz { color: var(--gold); }
+.adimlar small { color: var(--soft); }
+
+.izleme { display: grid; gap: 6px; }
+.izleme-satir { display: grid; grid-template-columns: minmax(0, 1fr) 120px 74px; gap: 10px; align-items: center; font-size: 14px; }
+.izleme-satir .ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.izleme-satir .ad small { color: var(--soft); }
+.izleme-satir .cubuk { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.izleme-satir .cubuk i { display: block; height: 100%; background: var(--green); }
+.izleme-satir .sayi { font-size: 13px; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
+.izleme-satir.kacti .ad { color: var(--kirmizi-yazi); }
+
+@media (max-width: 1000px) {
+  main { display: flex; flex-direction: column; align-items: stretch; padding: 12px 16px 24px; }
+  header { padding: 18px 16px 4px; }
+  .sol, .sag { display: contents; }
+  #rotaKart { order: 1; } #cizelgeKart { order: 2; } #programKart { order: 3; } #yurumeKart { order: 4; } #tercihKart { order: 5; } #izlemeKart { order: 6; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 26px; }
+  .kutular { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adimlar li { grid-template-columns: 82px minmax(0, 1fr); gap: 8px; }
+  .izleme-satir { grid-template-columns: minmax(0, 1fr) 70px 64px; }
+}
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎪 Festival Rotası</h1>
+    <p>Program açıklandı, en sevdiğin iki grup aynı saatte, sahneler birbirine on beş dakika. Kimi ne kadar izleyeceğini kafadan hesaplama: grupları puanla, sahneler arası yürüme süresini yaz; sayfa en çok sevdiğini en uzun izleyeceğin rotayı dakika dakika bulsun.</p>
+  </header>
+
+  <main>
+    <div class="kart genis" id="cizelgeKart">
+      <div class="baslik">
+        <h2>Çizelge</h2>
+        <div class="lejant">
+          <span><i class="l-p1"></i>★ Olur</span><span><i class="l-p2"></i>★★ Görmek isterim</span><span><i class="l-p3"></i>★★★ Kaçırmam</span><span><i class="l-rota"></i>Benim rotam</span>
+        </div>
+      </div>
+      <div class="tuval-kutu"><canvas id="cizelge" aria-label="Sahnelerin saat saat programı ve benim rotam"></canvas></div>
+      <p class="not">Bir sete tıklayınca puanı değişir: – → ★ → ★★ → ★★★. Yeşil çizgi benim rotam; eğik parçalar sahneler arası yürüyüş.</p>
+    </div>
+
+    <section class="sol">
+      <div class="kart" id="programKart">
+        <div class="baslik">
+          <h2>Program</h2>
+          <div class="dugmeler">
+            <button id="ornek" class="ikinci">🎪 Örnek festival</button>
+            <button id="temizle" class="ikinci">🗑️ Temizle</button>
+          </div>
+        </div>
+        <span class="etiket">Sahneler</span>
+        <div id="sahneler" class="sahneler"></div>
+        <button id="sahneEkle" class="ikinci kucuk">+ Sahne ekle</button>
+        <span class="etiket ust-bosluk">Setler</span>
+        <div class="tablo-kutu">
+          <table class="set-tablo">
+            <thead><tr><th>Sahne</th><th>Grup</th><th>Başlar</th><th>Biter</th><th>Puanım</th><th></th></tr></thead>
+            <tbody id="setler"></tbody>
+          </table>
+        </div>
+        <button id="setEkle" class="ikinci kucuk">+ Set ekle</button>
+        <p class="uyari" id="hatalar" hidden></p>
+        <p class="not">Saatleri 14:30 ya da 1430 diye yazabilirsin. Gece yarısını geçen setler (23:30–00:45) ertesi güne taşınır.</p>
+      </div>
+
+      <div class="kart" id="yurumeKart">
+        <h2>Yürüme süreleri</h2>
+        <div id="yurume" class="yurume"></div>
+        <p class="not">Kalabalıkta yürüme süresi haritadakinden uzun sürer; bir iki dakika pay bırak.</p>
+      </div>
+
+      <div class="kart" id="tercihKart">
+        <h2>Tercihlerim</h2>
+        <div class="iki-sutun">
+          <label>Festivale varışım<input id="varis" inputmode="numeric" placeholder="ilk setle"></label>
+          <label>Ayrılışım<input id="ayrilis" inputmode="numeric" placeholder="son setle"></label>
+        </div>
+        <label>Bir sahneye gidince en az
+          <output id="kalisYaz"></output>
+          <input type="range" id="kalis" min="1" max="30" step="1">
+        </label>
+        <p class="not">Puanların ağırlığı: <b>★</b> bir dakikası 1, <b>★★</b> 3, <b>★★★</b> 8 sayılır. Rota, izlediğin dakikaların puanı en yüksek olacak şekilde seçilir; bir setin sadece bir kısmını izlemek de sayılır.</p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart vurgu" id="rotaKart">
+        <div class="baslik">
+          <h2>Benim rotam</h2>
+          <div class="dugmeler">
+            <button id="kopyala">📋 Rotayı kopyala</button>
+            <button id="baglanti" class="ikinci">🔗 Bağlantı</button>
+          </div>
+        </div>
+        <span class="not kopya-not" id="kopyaNot" hidden></span>
+        <div class="kutular">
+          <div class="kutu"><span>İzlediğim</span><b id="kIzle">–</b></div>
+          <div class="kutu"><span>Yürüdüğüm</span><b id="kYuru">–</b></div>
+          <div class="kutu"><span>Boşta</span><b id="kBos">–</b></div>
+          <div class="kutu"><span>Kaçan ★★★</span><b id="kKacan">–</b></div>
+        </div>
+        <p class="not" id="kiyas"></p>
+        <ol class="adimlar" id="adimlar"></ol>
+      </div>
+
+      <div class="kart" id="izlemeKart">
+        <h2>Hangi seti ne kadar izliyorum?</h2>
+        <div id="izleme" class="izleme"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+// ---- core.mjs ----
+// Festival Rotası — hesap çekirdeği (arayüzden bağımsız, test edilebilir)
+// Zaman dakika cinsinden; gün 00:00'dan sayılır, gece yarısından sonrası 24:00'ten devam eder (00:30 → 1470).
+
+const PUANLAR = [
+  { ad: 'İzlemem', kisa: '–', agirlik: 0 },
+  { ad: 'Olur', kisa: '★', agirlik: 1 },
+  { ad: 'Görmek isterim', kisa: '★★', agirlik: 3 },
+  { ad: 'Kaçırmam', kisa: '★★★', agirlik: 8 },
+];
+const HAREKET_CEZASI = 0.01; // eşit puanlı iki rotadan daha az yürüyeni seç
+
+// ---------- Saat ----------
+function saatOku(metin) {
+  const m = String(metin).trim().replace('.', ':').match(/^(\d{1,2}):?(\d{2})$/);
+  if (!m) return null;
+  const sa = Number(m[1]), dk = Number(m[2]);
+  if (sa > 29 || dk > 59) return null;
+  return sa * 60 + dk;
+}
+function saatYaz(dk) {
+  const d = ((Math.round(dk) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`;
+}
+// Bitiş başlangıçtan önceyse (23:30 → 00:30) ertesi güne taşır; festival günü sabah 6'dan başlar sayılır
+function araligiDuzelt(bas, son, gunBasi = 360) {
+  if (bas < gunBasi) bas += 1440;
+  if (son < gunBasi) son += 1440;
+  if (son <= bas) son += 1440;
+  return [bas, son];
+}
+const sureYaz = dk => (dk >= 60 ? `${Math.floor(dk / 60)} sa${dk % 60 ? ` ${dk % 60} dk` : ''}` : `${dk} dk`);
+
+// ---------- Denetim ----------
+function programHatalari(p) {
+  const h = [];
+  const S = p.sahneler.length;
+  if (S < 1) h.push('En az bir sahne olmalı.');
+  for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) {
+    const w = p.yurume[i]?.[j];
+    if (!(Number.isInteger(w) && w >= 0 && w <= 120)) h.push(`${p.sahneler[i]} → ${p.sahneler[j]} yürüme süresi 0 ile 120 dakika arasında olmalı.`);
+  }
+  const sahneSet = new Map();
+  for (const s of p.setler) {
+    if (!(s.sahne >= 0 && s.sahne < S)) { h.push(`"${s.ad}" olmayan bir sahnede.`); continue; }
+    if (!(s.son > s.bas)) h.push(`"${s.ad}" bitmeden başlamış görünüyor.`);
+    const l = sahneSet.get(s.sahne) || []; l.push(s); sahneSet.set(s.sahne, l);
+  }
+  for (const [sh, l] of sahneSet) {
+    l.sort((a, b) => a.bas - b.bas);
+    for (let i = 1; i < l.length; i++) if (l[i].bas < l[i - 1].son) h.push(`${p.sahneler[sh]} sahnesinde "${l[i - 1].ad}" ile "${l[i].ad}" üst üste biniyor.`);
+  }
+  return h;
+}
+
+// ---------- Çakışmalar ----------
+function cakismalar(p) {
+  const s = p.setler.filter(x => x.puan > 0), l = [];
+  for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) {
+    const a = s[i], b = s[j];
+    const ort = Math.min(a.son, b.son) - Math.max(a.bas, b.bas);
+    if (ort > 0 && a.sahne !== b.sahne) l.push({ a: a.id, b: b.id, dakika: ort });
+  }
+  return l;
+}
+
+// ---------- En iyi rota (dinamik programlama) ----------
+// Her dakika için her sahnede olma durumunun "bundan sonra toplanabilecek en yüksek puanı" geriye doğru hesaplanır.
+// Her dakika iki seçenek var: bulunduğun sahnede kal (o dakika orada çalan setin ağırlığı kadar puan),
+// ya da başka sahneye yürümeye başla (yürüme süresi boyunca puan yok).
+// Setlerin bir kısmını izlemek de geçerli: geç gelmek ya da erken çıkmak serbest.
+// Ama bir sahneye yürüyünce orada en az "enAzKalis" dakika kalınır (1 dakikalığına sahne değiştirmek anlamsız).
+function enIyiRota(p, secenek = {}) {
+  const S = p.sahneler.length;
+  const setler = p.setler.filter(s => s.sahne >= 0 && s.sahne < S && s.son > s.bas);
+  if (!S || !setler.length) return bosRota();
+  const bas = secenek.varis ?? Math.min(...setler.map(s => s.bas));
+  const son = secenek.ayrilis ?? Math.max(...setler.map(s => s.son));
+  const T = Math.max(0, son - bas);
+  // calan[s][t] = o dakika s sahnesinde çalan setin sırası (yoksa -1)
+  const calan = Array.from({ length: S }, () => new Int32Array(T).fill(-1));
+  setler.forEach((x, k) => { for (let m = Math.max(x.bas, bas); m < Math.min(x.son, son); m++) calan[x.sahne][m - bas] = k; });
+  const agirlik = k => (k < 0 ? 0 : PUANLAR[setler[k].puan]?.agirlik || 0);
+  const K = Math.max(1, Math.round(secenek.enAzKalis ?? 10));
+  // G[s][t] = s sahnesinde 0..t dakikaları arasında toplanan puan (hızlı aralık toplamı için)
+  const G = Array.from({ length: S }, (_, s) => {
+    const g = new Float64Array(T + 1);
+    for (let t = 0; t < T; t++) g[t + 1] = g[t] + agirlik(calan[s][t]);
+    return g;
+  });
+  const V = Array.from({ length: T + 1 }, () => new Float64Array(S));
+  const karar = Array.from({ length: T }, () => new Int16Array(S)); // -1 kal, yoksa hedef sahne
+  for (let t = T - 1; t >= 0; t--) for (let s = 0; s < S; s++) {
+    let en = agirlik(calan[s][t]) + V[t + 1][s], k = -1;
+    for (let h = 0; h < S; h++) {
+      if (h === s) continue;
+      const a = t + p.yurume[s][h];
+      if (a >= T) continue;                       // varamadan festival bitiyor: anlamsız yürüyüş
+      const b = Math.min(T, a + K);               // vardıktan sonra en az K dakika kal
+      // ceza, eşit puanda daha az ve daha erken yürüyüşü seçtirir (önce yürü, sonra orada bekle)
+      const v = G[h][b] - G[h][a] + V[b][h] - HAREKET_CEZASI - 1e-7 * t;
+      if (v > en + 1e-9) { en = v; k = h; }
+    }
+    V[t][s] = en; karar[t][s] = k;
+  }
+  // başlangıç sahnesi: girişten yürüme verildiyse onu da say
+  let s0 = 0, en0 = -Infinity;
+  for (let s = 0; s < S; s++) {
+    const g = secenek.giris?.[s] ?? 0, v = g <= T ? V[g][s] : 0;
+    if (v > en0 + 1e-9) { en0 = v; s0 = s; }
+  }
+  const adimlar = [];
+  let t = secenek.giris?.[s0] ?? 0, s = s0;
+  if (t > 0) adimlar.push({ tur: 'yuru', nereden: -1, nereye: s0, bas: bas, son: bas + Math.min(t, T) });
+  while (t < T) {
+    const k = karar[t][s];
+    const dakika = (sh, m) => { const c = calan[sh][m]; adimlar.push({ tur: c >= 0 && agirlik(c) > 0 ? 'izle' : 'bekle', sahne: sh, set: c >= 0 ? setler[c].id : null, bas: bas + m, son: bas + m + 1 }); };
+    if (k >= 0) {
+      const w = p.yurume[s][k];
+      adimlar.push({ tur: 'yuru', nereden: s, nereye: k, bas: bas + t, son: bas + t + w });
+      const b = Math.min(T, t + w + K);
+      for (let m = t + w; m < b; m++) dakika(k, m);
+      t = b; s = k; continue;
+    }
+    dakika(s, t);
+    t++;
+  }
+  return ozetle(p, setler, birlestirAdimlar(adimlar));
+}
+
+// Puanı hiç düşünmeden en sevdiğine koşan biri: her dakika, o an çalan en yüksek puanlı sete yürür.
+// Yürürken fikir değiştirmez. Karşılaştırma için.
+function aceleciRota(p, secenek = {}) {
+  const S = p.sahneler.length;
+  const setler = p.setler.filter(s => s.sahne >= 0 && s.sahne < S && s.son > s.bas);
+  if (!S || !setler.length) return bosRota();
+  const bas = secenek.varis ?? Math.min(...setler.map(s => s.bas));
+  const son = secenek.ayrilis ?? Math.max(...setler.map(s => s.son));
+  const enIyiAn = m => {
+    let en = null;
+    for (const x of setler) if (x.puan > 0 && x.bas <= m && m < x.son && (!en || x.puan > en.puan || (x.puan === en.puan && x.bas < en.bas))) en = x;
+    return en;
+  };
+  const adimlar = [];
+  let m = bas, s = enIyiAn(bas)?.sahne ?? 0;
+  while (m < son) {
+    const hedef = enIyiAn(m), burada = setler.find(x => x.sahne === s && x.bas <= m && m < x.son && x.puan > 0);
+    if (hedef && hedef.sahne !== s && (!burada || hedef.puan > burada.puan)) {
+      const w = p.yurume[s][hedef.sahne];
+      adimlar.push({ tur: 'yuru', nereden: s, nereye: hedef.sahne, bas: m, son: Math.min(son, m + w) });
+      m += w; s = hedef.sahne; continue;
+    }
+    adimlar.push({ tur: burada ? 'izle' : 'bekle', sahne: s, set: burada ? burada.id : null, bas: m, son: m + 1 });
+    m++;
+  }
+  return ozetle(p, setler, birlestirAdimlar(adimlar));
+}
+
+function birlestirAdimlar(a) {
+  const l = [];
+  for (const x of a) {
+    const o = l.at(-1);
+    if (o && o.tur === x.tur && x.tur !== 'yuru' && o.sahne === x.sahne && o.set === x.set && o.son === x.bas) o.son = x.son;
+    else l.push({ ...x });
+  }
+  return l;
+}
+function bosRota() { return { adimlar: [], setler: [], puan: 0, izlenen: 0, yurunen: 0, bekleme: 0, yuruyus: 0, kacan: [] }; }
+
+function ozetle(p, setler, adimlar) {
+  const izlenen = new Map();
+  for (const a of adimlar) if (a.tur === 'izle') izlenen.set(a.set, (izlenen.get(a.set) || 0) + (a.son - a.bas));
+  const setOzet = setler.map(x => ({ id: x.id, ad: x.ad, sahne: x.sahne, puan: x.puan, sure: x.son - x.bas, izlenen: izlenen.get(x.id) || 0 }));
+  const top = f => adimlar.filter(f).reduce((t, a) => t + a.son - a.bas, 0);
+  return {
+    adimlar,
+    setler: setOzet,
+    puan: setOzet.reduce((t, x) => t + x.izlenen * PUANLAR[x.puan].agirlik, 0),
+    izlenen: top(a => a.tur === 'izle'),
+    yurunen: top(a => a.tur === 'yuru'),
+    bekleme: top(a => a.tur === 'bekle'),
+    yuruyus: adimlar.filter(a => a.tur === 'yuru').length,
+    kacan: setOzet.filter(x => x.puan === 3 && x.izlenen === 0).map(x => x.id),
+  };
+}
+
+// ---------- Örnek festival (uydurma gruplar) ----------
+function ornekFestival() {
+  const sahneler = ['Ana Sahne', 'Orman', 'Çadır', 'Kıyı'];
+  const yurume = [
+    [0, 8, 12, 15],
+    [8, 0, 6, 14],
+    [12, 6, 0, 10],
+    [15, 14, 10, 0],
+  ];
+  const l = [
+    [0, 'Gece Lambası', '14:00', '14:45', 1], [0, 'Kum Saati', '15:30', '16:30', 2], [0, 'Dört Mevsim Orkestrası', '17:30', '18:45', 3],
+    [0, 'Yüksek Gerilim', '19:45', '21:00', 2], [0, 'Martı Sesleri', '22:00', '23:30', 3],
+    [1, 'Yosun', '14:30', '15:15', 0], [1, 'Kırık Pusula', '15:45', '16:45', 3], [1, 'Sisli Sabah', '17:15', '18:15', 1],
+    [1, 'Ateşböceği', '18:45', '19:45', 2], [1, 'Gölge Oyunu', '20:30', '21:30', 1], [1, 'Son Vapur', '22:15', '23:15', 2],
+    [2, 'Tavan Arası', '15:00', '15:45', 1], [2, 'Plak Kulübü', '16:15', '17:15', 2], [2, 'Elektrik Kesintisi', '18:00', '19:00', 1],
+    [2, 'Neon Kedi', '19:30', '20:30', 3], [2, 'Uykusuzlar', '23:30', '00:45', 2],
+    [3, 'Dalga Kıran', '16:00', '17:00', 1], [3, 'Tuzlu Rüzgâr', '18:30', '19:30', 2], [3, 'Fener', '21:00', '22:15', 2],
+    [3, 'Gün Doğumu Seti', '00:00', '01:30', 1],
+  ];
+  const setler = l.map(([sahne, ad, a, b, puan], i) => {
+    const [bas, son] = araligiDuzelt(saatOku(a), saatOku(b));
+    return { id: i + 1, sahne, ad, bas, son, puan };
+  });
+  return { ad: 'Örnek Festival', sahneler, yurume, setler };
+}
+
+// ---- app.mjs ----
+
+const $ = id => document.getElementById(id);
+const ANAHTAR = 'festival-rotasi-v1';
+const SAHNE_RENK = ['#5fd7ff', '#ff8a3d', '#5fcf7a', '#ff5fb0', '#a35bff', '#ff8f86'];
+const EN_COK_SAHNE = 6;
+const VARSAYILAN_YURUME = 10;
+
+// ---------- Durum ----------
+let p = ornekFestival();
+let tercih = { varis: '', ayrilis: '', kalis: 10 };
+let rota = null, acele = null;
+let setKutulari = [];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const yildiz = puan => PUANLAR[puan].kisa;
+
+// ---------- Saklama ve paylaşım ----------
+function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify({ p, tercih })); } catch { /* depolama kapalı */ } }
+function yukle() {
+  const h = location.hash.startsWith('#p=') ? location.hash.slice(3) : null;
+  if (h) {
+    try {
+      const v = JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g, '+').replace(/_/g, '/')))));
+      if (gecerliMi(v.p)) { p = v.p; tercih = { ...tercih, ...v.tercih }; history.replaceState(null, '', location.pathname); kaydet(); return; }
+    } catch { /* bozuk bağlantı: kayıtlıya dön */ }
+  }
+  try {
+    const v = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
+    if (v && gecerliMi(v.p)) { p = v.p; tercih = { ...tercih, ...v.tercih }; }
+  } catch { /* bozuk kayıt */ }
+}
+const gecerliMi = q => q && Array.isArray(q.sahneler) && Array.isArray(q.yurume) && Array.isArray(q.setler) && q.yurume.length === q.sahneler.length;
+function baglantiUret() {
+  const veri = btoa(unescape(encodeURIComponent(JSON.stringify({ p, tercih })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return location.href.split('#')[0] + '#p=' + veri;
+}
+
+// ---------- Hesap ----------
+function secenekler() {
+  const s = { enAzKalis: tercih.kalis };
+  const ilk = p.setler.length ? Math.min(...p.setler.map(x => x.bas)) : 0;
+  const v = saatOku(tercih.varis), a = saatOku(tercih.ayrilis);
+  if (v !== null) s.varis = v < 360 ? v + 1440 : v;
+  if (a !== null) { let x = a < 360 ? a + 1440 : a; if (s.varis !== undefined && x <= s.varis) x += 1440; s.ayrilis = x; }
+  if (s.varis !== undefined && s.ayrilis === undefined) s.ayrilis = Math.max(s.varis, ...p.setler.map(x => x.son));
+  if (s.ayrilis !== undefined && s.varis === undefined) s.varis = Math.min(ilk, s.ayrilis);
+  return s;
+}
+function hesapla() {
+  const h = programHatalari(p);
+  $('hatalar').hidden = !h.length;
+  $('hatalar').innerHTML = h.map(esc).join('<br>');
+  const sec = secenekler();
+  rota = enIyiRota(p, sec);
+  acele = aceleciRota(p, sec);
+}
+
+// ---------- Program düzenleme ----------
+function sahneleriCiz() {
+  const k = $('sahneler'); k.innerHTML = '';
+  p.sahneler.forEach((ad, i) => {
+    const d = document.createElement('div'); d.className = 'sahne-satir';
+    d.innerHTML = `<i style="background:${SAHNE_RENK[i % SAHNE_RENK.length]}"></i>`;
+    const g = document.createElement('input'); g.value = ad; g.setAttribute('aria-label', `${i + 1}. sahnenin adı`);
+    g.addEventListener('input', () => { p.sahneler[i] = g.value.trim() || `Sahne ${i + 1}`; degisti({ sahneler: false }); });
+    const x = document.createElement('button'); x.className = 'sil'; x.textContent = '✕'; x.title = 'Sahneyi sil';
+    x.disabled = p.sahneler.length <= 1;
+    x.addEventListener('click', () => sahneSil(i));
+    d.append(g, x); k.append(d);
+  });
+  $('sahneEkle').disabled = p.sahneler.length >= EN_COK_SAHNE;
+}
+function sahneSil(i) {
+  const n = p.setler.filter(s => s.sahne === i).length;
+  if (n && !confirm(`${p.sahneler[i]} sahnesindeki ${n} set de silinsin mi?`)) return;
+  p.sahneler.splice(i, 1);
+  p.yurume.splice(i, 1); p.yurume.forEach(r => r.splice(i, 1));
+  p.setler = p.setler.filter(s => s.sahne !== i).map(s => ({ ...s, sahne: s.sahne > i ? s.sahne - 1 : s.sahne }));
+  degisti();
+}
+$('sahneEkle').addEventListener('click', () => {
+  if (p.sahneler.length >= EN_COK_SAHNE) return;
+  p.sahneler.push(`Sahne ${p.sahneler.length + 1}`);
+  p.yurume.forEach(r => r.push(VARSAYILAN_YURUME));
+  p.yurume.push(p.sahneler.map((_, j) => (j === p.sahneler.length - 1 ? 0 : VARSAYILAN_YURUME)));
+  degisti();
+});
+
+function setleriCiz() {
+  const tb = $('setler'); tb.innerHTML = '';
+  if (!p.setler.length) { tb.innerHTML = '<tr><td colspan="6" class="not">Henüz set yok. "+ Set ekle" ile başla ya da örnek festivali yükle.</td></tr>'; return; }
+  for (const s of p.setler) {
+    const r = document.createElement('tr');
+    const sahne = document.createElement('select'); sahne.className = 'sahne-sec'; sahne.setAttribute('aria-label', 'Sahne');
+    p.sahneler.forEach((ad, i) => sahne.add(new Option(ad, i, false, i === s.sahne)));
+    sahne.addEventListener('change', () => { s.sahne = Number(sahne.value); degisti({ setler: false }); });
+    const ad = document.createElement('input'); ad.className = 'grup'; ad.value = s.ad; ad.setAttribute('aria-label', 'Grup');
+    ad.addEventListener('input', () => { s.ad = ad.value.trim() || 'Adsız'; degisti({ setler: false }); });
+    const saatGir = (deger, ne) => {
+      const g = document.createElement('input'); g.className = 'saat'; g.value = saatYaz(deger); g.inputMode = 'numeric'; g.setAttribute('aria-label', ne);
+      g.addEventListener('change', () => {
+        const v = saatOku(g.value);
+        g.classList.toggle('hatali', v === null);
+        if (v === null) return;
+        if (ne === 'Başlar') {
+          // başlangıç değişince setin süresi korunur (bitiş de kayar)
+          const sure = s.son - s.bas;
+          [s.bas, s.son] = araligiDuzelt(v, v + sure);
+          sonG.value = saatYaz(s.son);
+        } else [s.bas, s.son] = araligiDuzelt(s.bas, v);
+        g.value = saatYaz(v);
+        degisti({ setler: false });
+      });
+      return g;
+    };
+    const basG = saatGir(s.bas, 'Başlar'), sonG = saatGir(s.son, 'Biter');
+    const puan = document.createElement('select'); puan.className = 'puan-sec'; puan.setAttribute('aria-label', 'Puanım');
+    PUANLAR.forEach((x, i) => puan.add(new Option(x.kisa === '–' ? '– izlemem' : x.kisa, i, false, i === s.puan)));
+    puan.addEventListener('change', () => { s.puan = Number(puan.value); degisti({ setler: false }); });
+    const sil = document.createElement('button'); sil.className = 'sil'; sil.textContent = '✕'; sil.title = 'Seti sil';
+    sil.addEventListener('click', () => { p.setler = p.setler.filter(x => x !== s); degisti(); });
+    for (const el of [sahne, ad, basG, sonG, puan, sil]) { const td = document.createElement('td'); td.append(el); r.append(td); }
+    tb.append(r);
+  }
+}
+$('setEkle').addEventListener('click', () => {
+  const son = p.setler.at(-1);
+  const bas = son ? son.son + 15 : 14 * 60;
+  p.setler.push({ id: Math.max(0, ...p.setler.map(s => s.id)) + 1, sahne: son ? son.sahne : 0, ad: 'Yeni grup', bas, son: bas + 60, puan: 2 });
+  degisti();
+  const g = $('setler').querySelectorAll('input.grup'); g[g.length - 1]?.select();
+});
+
+function yurumeCiz() {
+  const k = $('yurume'); k.innerHTML = '';
+  if (p.sahneler.length < 2) { k.innerHTML = '<p class="not">Tek sahne varken yürümek gerekmiyor.</p>'; return; }
+  for (let i = 0; i < p.sahneler.length; i++) for (let j = i + 1; j < p.sahneler.length; j++) {
+    const l = document.createElement('label');
+    l.append(`${p.sahneler[i]} ↔ ${p.sahneler[j]}`);
+    const g = document.createElement('input'); g.type = 'number'; g.min = 0; g.max = 120; g.value = p.yurume[i][j];
+    g.addEventListener('input', () => {
+      const v = Number(g.value), ok = Number.isInteger(v) && v >= 0 && v <= 120;
+      g.classList.toggle('hatali', !ok);
+      if (!ok) return;
+      p.yurume[i][j] = p.yurume[j][i] = v; degisti({ yurume: false });
+    });
+    const dk = document.createElement('span'); dk.textContent = 'dk';
+    l.append(g, dk); k.append(l);
+  }
+}
+
+// ---------- Çizelge ----------
+const PUAN_RENK = ['#241417', '#5a4a1e', '#b08a1e', '#ffcf3a'];
+function cizelgeCiz() {
+  const c = $('cizelge'), kutu = c.parentElement;
+  setKutulari = [];
+  const S = p.sahneler.length, sec = secenekler();
+  const ilk = Math.min(sec.varis ?? Infinity, ...p.setler.map(s => s.bas)), son = Math.max(sec.ayrilis ?? -Infinity, ...p.setler.map(s => s.son));
+  const solPay = 96, ust = 26, satir = 54;
+  const bas = Number.isFinite(ilk) ? Math.floor(ilk / 60) * 60 : 14 * 60, bit = Number.isFinite(son) ? Math.ceil(son / 60) * 60 : 22 * 60;
+  const W = Math.max(kutu.clientWidth || 800, solPay + (bit - bas) * 1.2), H = ust + S * satir + 8;
+  const dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px';
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const x = t => solPay + (t - bas) / (bit - bas) * (W - solPay - 10);
+  const yOrta = s => ust + s * satir + satir / 2;
+  // saat çizgileri
+  ctx.font = '11px Rubik, sans-serif'; ctx.textAlign = 'center';
+  for (let t = bas; t <= bit; t += 60) {
+    ctx.strokeStyle = '#1f1214'; ctx.beginPath(); ctx.moveTo(x(t), ust - 4); ctx.lineTo(x(t), H - 6); ctx.stroke();
+    ctx.fillStyle = '#c9b9a0'; ctx.fillText(saatYaz(t), x(t), 16);
+  }
+  // sahne adları
+  ctx.textAlign = 'left';
+  p.sahneler.forEach((ad, s) => {
+    ctx.fillStyle = SAHNE_RENK[s % SAHNE_RENK.length]; ctx.fillRect(8, yOrta(s) - 14, 4, 28);
+    ctx.fillStyle = '#fff1d2'; ctx.font = '600 13px Rubik, sans-serif';
+    let a = ad; while (a.length > 2 && ctx.measureText(a).width > solPay - 24) a = a.slice(0, -2) + '…';
+    ctx.fillText(a, 18, yOrta(s) + 4);
+  });
+  // setler
+  const izlenen = new Map(rota.setler.map(s => [s.id, s.izlenen]));
+  for (const s of p.setler) {
+    if (!(s.sahne >= 0 && s.sahne < S)) continue;
+    const x0 = x(s.bas) + 1, x1 = x(s.son) - 1, y0 = ust + s.sahne * satir + 6, h = satir - 12;
+    ctx.fillStyle = PUAN_RENK[s.puan];
+    yuvarlak(ctx, x0, y0, x1 - x0, h, 7); ctx.fill();
+    if (s.puan === 3 && !izlenen.get(s.id)) { ctx.strokeStyle = '#ff8f86'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); yuvarlak(ctx, x0, y0, x1 - x0, h, 7); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 + 6, y0, x1 - x0 - 12, h); ctx.clip();
+    ctx.fillStyle = s.puan >= 2 ? '#0d0709' : '#fff1d2'; ctx.font = '600 12px Rubik, sans-serif';
+    ctx.fillText(s.ad, x0 + 7, y0 + 18);
+    ctx.font = '11px Rubik, sans-serif'; ctx.fillText(`${yildiz(s.puan)} ${saatYaz(s.bas)}`, x0 + 7, y0 + 33);
+    ctx.restore();
+    setKutulari.push({ id: s.id, x0, x1, y0, y1: y0 + h });
+  }
+  // rota
+  if (rota.adimlar.length) {
+    ctx.strokeStyle = '#5fcf7a'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 4;
+    ctx.beginPath();
+    rota.adimlar.forEach((a, i) => {
+      const yb = yOrta(a.tur === 'yuru' ? (a.nereden < 0 ? a.nereye : a.nereden) : a.sahne) + 19;
+      const ys = yOrta(a.tur === 'yuru' ? a.nereye : a.sahne) + 19;
+      if (i === 0) ctx.moveTo(x(a.bas), yb); else ctx.lineTo(x(a.bas), yb);
+      ctx.lineTo(x(a.son), ys);
+    });
+    ctx.stroke(); ctx.shadowBlur = 0;
+    // bekleme yerleri kesik
+    ctx.strokeStyle = '#0d0709'; ctx.lineWidth = 2; ctx.setLineDash([3, 4]);
+    for (const a of rota.adimlar) if (a.tur === 'bekle') { ctx.beginPath(); ctx.moveTo(x(a.bas), yOrta(a.sahne) + 19); ctx.lineTo(x(a.son), yOrta(a.sahne) + 19); ctx.stroke(); }
+    ctx.setLineDash([]);
+  }
+  if (!p.setler.length) {
+    ctx.fillStyle = '#c9b9a0'; ctx.font = '600 14px Rubik, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Set ekleyince program burada belirir.', W / 2, H / 2 + 4);
+  }
+}
+function yuvarlak(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2); ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+$('cizelge').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  const k = setKutulari.find(b => px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1);
+  if (!k) return;
+  const s = p.setler.find(x => x.id === k.id); s.puan = (s.puan + 1) % PUANLAR.length;
+  degisti();
+});
+
+// ---------- Rota ----------
+function rotaCiz() {
+  const r = rota;
+  const ad = id => p.setler.find(s => s.id === id);
+  $('kIzle').textContent = p.setler.length ? sureYaz(r.izlenen) : '–';
+  $('kYuru').textContent = p.setler.length ? sureYaz(r.yurunen) : '–';
+  $('kBos').textContent = p.setler.length ? sureYaz(r.bekleme) : '–';
+  $('kKacan').textContent = p.setler.length ? String(r.kacan.length) : '–';
+  // aceleci ile kıyas
+  const k = $('kiyas');
+  if (!p.setler.some(s => s.puan > 0)) k.innerHTML = 'Puan verdiğin set yok. Setlere ★ verince rota çıkar.';
+  else {
+    const fark = acele.puan > 0 ? (r.puan - acele.puan) / acele.puan * 100 : 0;
+    const p3 = r.setler.filter(s => s.puan === 3).reduce((t, s) => t + s.izlenen, 0), a3 = acele.setler.filter(s => s.puan === 3).reduce((t, s) => t + s.izlenen, 0);
+    k.innerHTML = fark > 0.5
+      ? `Her an en sevdiğine koşan biri <b>${sureYaz(acele.izlenen)}</b> izleyip <b>${sureYaz(acele.yurunen)}</b> yürürdü. Bu rota ★★★ setlerden <b>${sureYaz(p3)}</b> izletiyor (onda ${sureYaz(a3)}) ve puanı <b>%${Math.round(fark)}</b> daha yüksek.`
+      : `Bu programda her an en sevdiğine koşmak da aynı kadar iyi sonuç veriyor.`;
+    if (r.kacan.length) k.innerHTML += ` <b style="color:var(--kirmizi-yazi)">Kaçan ★★★:</b> ${r.kacan.map(id => esc(ad(id).ad)).join(', ')}. Çizelgede kırmızı kesik çerçeveli.`;
+  }
+  // adımlar
+  const ol = $('adimlar'); ol.innerHTML = '';
+  for (const a of r.adimlar) {
+    const li = document.createElement('li'); li.className = a.tur;
+    const sure = a.son - a.bas;
+    if (a.tur === 'izle') {
+      const s = ad(a.set), tamami = a.bas <= s.bas && a.son >= s.son;
+      const not = tamami ? 'baştan sona' : a.bas > s.bas && a.son < s.son ? `ortasından ${sureYaz(sure)}` : a.bas > s.bas ? `son ${sureYaz(sure)}` : `ilk ${sureYaz(sure)}`;
+      li.innerHTML = `<span class="zaman">${saatYaz(a.bas)}–${saatYaz(a.son)}</span><span><b>${esc(s.ad)}</b> <span class="yildiz">${yildiz(s.puan)}</span> <small>· ${esc(p.sahneler[a.sahne])} · ${not}</small></span>`;
+    } else if (a.tur === 'yuru') {
+      li.innerHTML = `<span class="zaman">${saatYaz(a.bas)}</span><span>🚶 ${a.nereden < 0 ? 'Girişten' : esc(p.sahneler[a.nereden])} → ${esc(p.sahneler[a.nereye])} · ${sureYaz(sure)}</span>`;
+    } else {
+      if (sure < 2) continue;
+      li.innerHTML = `<span class="zaman">${saatYaz(a.bas)}–${saatYaz(a.son)}</span><span>☕ ${esc(p.sahneler[a.sahne])} önünde ${sureYaz(sure)} mola</span>`;
+    }
+    ol.append(li);
+  }
+  // set set izleme
+  const iz = $('izleme'); iz.innerHTML = '';
+  const sirali = [...r.setler].filter(s => s.puan > 0).sort((a, b) => b.puan - a.puan || ad(a.id).bas - ad(b.id).bas);
+  if (!sirali.length) iz.innerHTML = '<p class="not">Puan verdiğin set yok.</p>';
+  for (const s of sirali) {
+    const d = document.createElement('div'); d.className = 'izleme-satir' + (s.puan === 3 && !s.izlenen ? ' kacti' : '');
+    d.innerHTML = `<span class="ad">${yildiz(s.puan)} ${esc(s.ad)} <small>${esc(p.sahneler[s.sahne])}</small></span>
+      <span class="cubuk"><i style="width:${Math.round(s.izlenen / s.sure * 100)}%"></i></span>
+      <span class="sayi">${s.izlenen === s.sure ? 'tamamı' : `${s.izlenen}/${s.sure} dk`}</span>`;
+    iz.append(d);
+  }
+}
+
+function rotaMetni() {
+  const l = [`${p.ad || 'Festival'} · benim rotam`, ''];
+  for (const a of rota.adimlar) {
+    if (a.tur === 'izle') { const s = p.setler.find(x => x.id === a.set); l.push(`${saatYaz(a.bas)}–${saatYaz(a.son)}  ${s.ad} ${yildiz(s.puan)} (${p.sahneler[a.sahne]})`); }
+    else if (a.tur === 'yuru') l.push(`${saatYaz(a.bas)}  → ${p.sahneler[a.nereye]} (${sureYaz(a.son - a.bas)} yürüyüş)`);
+  }
+  l.push('', `İzleme ${sureYaz(rota.izlenen)} · yürüme ${sureYaz(rota.yurunen)}`);
+  return l.join('\n');
+}
+
+// ---------- Tercihler ----------
+function tercihYaz() {
+  $('varis').value = tercih.varis; $('ayrilis').value = tercih.ayrilis;
+  $('kalis').value = tercih.kalis; $('kalisYaz').textContent = `${tercih.kalis} dakika kal`;
+}
+for (const id of ['varis', 'ayrilis']) {
+  $(id).addEventListener('change', () => {
+    const v = $(id).value.trim(), ok = v === '' || saatOku(v) !== null;
+    $(id).classList.toggle('hatali', !ok);
+    if (!ok) return;
+    tercih[id] = v ? saatYaz(saatOku(v)) : ''; $(id).value = tercih[id];
+    degisti({ setler: false, sahneler: false, yurume: false });
+  });
+}
+$('kalis').addEventListener('input', () => { tercih.kalis = Number($('kalis').value); tercihYaz(); degisti({ setler: false, sahneler: false, yurume: false }); });
+
+// ---------- Genel ----------
+function degisti(ciz = {}) {
+  hesapla();
+  if (ciz.sahneler !== false) sahneleriCiz();
+  if (ciz.setler !== false) setleriCiz();
+  if (ciz.yurume !== false) yurumeCiz();
+  if (ciz.setler === false && ciz.sahneler !== false) setleriCiz();
+  cizelgeCiz(); rotaCiz(); kaydet();
+}
+
+$('ornek').addEventListener('click', () => {
+  if (p.setler.length && !confirm('Şu anki program örnek festivalle değiştirilsin mi?')) return;
+  p = ornekFestival(); tercih = { varis: '', ayrilis: '', kalis: 10 }; tercihYaz(); degisti();
+});
+$('temizle').addEventListener('click', () => {
+  if (p.setler.length && !confirm('Bütün setler ve sahneler silinsin mi?')) return;
+  p = { ad: 'Festivalim', sahneler: ['Ana Sahne', 'İkinci Sahne'], yurume: [[0, VARSAYILAN_YURUME], [VARSAYILAN_YURUME, 0]], setler: [] };
+  degisti();
+});
+async function kopyala(metin, tamam) {
+  const n = $('kopyaNot');
+  try { await navigator.clipboard.writeText(metin); n.textContent = tamam; }
+  catch {
+    const t = document.createElement('textarea'); t.value = metin; document.body.append(t); t.select();
+    n.textContent = document.execCommand('copy') ? tamam : 'Kopyalanamadı; tarayıcı izin vermedi.'; t.remove();
+  }
+  n.hidden = false; clearTimeout(kopyala.z); kopyala.z = setTimeout(() => { n.hidden = true; }, 3000);
+}
+$('kopyala').addEventListener('click', () => kopyala(rotaMetni(), 'Rota kopyalandı.'));
+$('baglanti').addEventListener('click', () => kopyala(baglantiUret(), 'Bağlantı kopyalandı: açan kişi aynı programı ve puanlarını görür.'));
+let boyutZaman;
+window.addEventListener('resize', () => { clearTimeout(boyutZaman); boyutZaman = setTimeout(cizelgeCiz, 100); });
+
+yukle();
+tercihYaz();
+degisti();
+</script>
+</body>
+</html>
